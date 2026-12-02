@@ -46,10 +46,15 @@ const ids = (page) => new Set([...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m
 const LANG_DIRS = ['', 'en/', 'az/', 'ru/']
 /** True for a dist/ path in the Georgian (root) version. */
 const isGeorgian = (relPath) => !/^(en|az|ru)\//.test(relPath)
+// The suite runs against a normal build, or a Help drafts build (VITE_HELP_DRAFTS=1 npm test); it reads the same flag.
+const DRAFTS = process.env.VITE_HELP_DRAFTS === '1'
+const helpManifest = await import('../src/help/manifest.ts')
+/** Help pages built in this build: each language's published articles, plus its index when it has any. */
+const helpPageCount = ['ge', 'en'].map((l) => helpManifest.publishedSlugs(l, DRAFTS).length).reduce((sum, n) => sum + (n ? n + 1 : 0), 0)
 
-test('36 pages are built', () => {
-  // 8 pages in each of Georgian, English, Azerbaijani and Russian, plus the four 404 pages
-  assert.equal(pages().length, 36)
+test('every page is built: 9 pages in four languages, the 404s, and the published Help pages', () => {
+  // 9 pages in each of Georgian, English, Azerbaijani and Russian (the plan quiz is the ninth), plus the four 404 pages
+  assert.equal(pages().length, 40 + helpPageCount)
 })
 
 test('every built page has exactly one h1', () => {
@@ -489,7 +494,11 @@ test('with a site address, Georgian and English pages point to each other for se
   for (const file of pages().filter((f) => !f.endsWith('404.html'))) {
     const text = readFileSync(file, 'utf8')
     const alternates = [...text.matchAll(/<link rel="alternate" hreflang="([^"]+)"/g)].map((m) => m[1]).sort()
+    // a Help article names only the languages it is published in
+    const slug = rel(file).match(/help\/([^/]+)\/index\.html$/)?.[1]
+    const helpOnly = slug && helpManifest.helpLangs(slug, DRAFTS).map((l) => (l === 'ge' ? 'ka' : l))
     if (/^(az|ru)\//.test(rel(file))) assert.deepEqual(alternates, [], `${rel(file)} has hreflang links`)
+    else if (helpOnly) assert.deepEqual(alternates, [...helpOnly, 'x-default'].sort(), `${rel(file)} hreflang`)
     else assert.deepEqual(alternates, ['en', 'ka', 'x-default'], `${rel(file)} hreflang`)
   }
 })
@@ -876,4 +885,184 @@ test("Home: the people section has a mail button after the phone, with the offic
     assert.equal(count(home, new RegExp(link, 'g')), 2, `${lang}home: the mail link is not in the people section`)
     assert.equal(count(html(`${lang}services/index.html`), new RegExp(link, 'g')), 1, `${lang}services: the band got a mail button`)
   }
+})
+
+test('the plan quiz has its own page in every language, starts at question 1 and names no price', () => {
+  for (const lang of LANG_DIRS) {
+    const page = html(`${lang}which-plan/index.html`)
+    assert.match(page, /data-quiz-step="people"/, `${lang}which-plan: the quiz does not start at its first question`)
+    assert.match(page, /<noscript>[\s\S]*microsoft-365\/[\s\S]*contact\/[\s\S]*<\/noscript>/, `${lang}which-plan: without JavaScript there is nothing to do`)
+    assert.doesNotMatch(page.replace(/<script[\s\S]*?<\/script>/g, ''), /₾|GEL|\$|€|ლარ/, `${lang}which-plan names a price`)
+  }
+  const quiz = source('src/components/PlanQuiz.tsx')
+  // keyboard and screen readers follow along: focus moves to the new question's heading, which reads the counter with it
+  assert.match(quiz, /tabIndex=\{-1\}/)
+  assert.match(quiz, /\.focus\(/)
+})
+
+test('the quiz is reachable from the Products menu, the Home Microsoft 365 panel and the Microsoft 365 page', () => {
+  for (const lang of LANG_DIRS) {
+    const target = `href="/${lang}which-plan/"`
+    const menu = html(`${lang}about/index.html`).match(/<div[^>]*id="products-menu"[\s\S]*?<\/ul>/)?.[0] ?? ''
+    assert.ok(menu.includes(target), `${lang}: not in the Products menu`)
+    const home = html(`${lang}index.html`)
+    const panel = home.slice(home.indexOf('id="home-m365"'), home.indexOf('id="audit"'))
+    assert.ok(panel.includes(target), `${lang}home: not in the Microsoft 365 panel`)
+    assert.ok(html(`${lang}microsoft-365/index.html`).includes(target), `${lang}microsoft-365: no quiz link`)
+  }
+})
+
+test('Help: nothing is built or linked until an article is published, and never in Azerbaijani or Russian', () => {
+  const m = helpManifest
+  assert.equal(m.helpArticles.length, 10)
+  for (const lang of ['ge', 'en']) {
+    const dir = lang === 'ge' ? '' : 'en/'
+    const live = m.publishedSlugs(lang, DRAFTS)
+    assert.equal(existsSync(join(dist, `${dir}help/index.html`)), live.length > 0, `${dir}help/ built: ${live.length} published`)
+    for (const { slug } of m.helpArticles) assert.equal(existsSync(join(dist, `${dir}help/${slug}/index.html`)), live.includes(slug), `${dir}help/${slug}`)
+    assert.equal(html(`${dir}index.html`).includes(`href="/${dir}help/"`), live.length > 0, `${dir}: the Help link and what is published disagree`)
+  }
+  for (const dir of ['az/', 'ru/']) assert.ok(!existsSync(join(dist, `${dir}help`)), `${dir}help/ was built`)
+  for (const { slug } of m.helpArticles) {
+    for (const lang of ['ge', 'en']) assert.match(source(`src/help/${lang}.ts`), new RegExp(`'${slug}'`), `${lang}: no entry for ${slug}`)
+  }
+})
+
+test('Help pages: the question, the checked month, the stuck block, related links', async () => {
+  const text = { ge: (await import('../src/help/ge.ts')).help, en: (await import('../src/help/en.ts')).help }
+  const decode = (s) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  for (const lang of ['ge', 'en']) {
+    const dir = lang === 'ge' ? '' : 'en/'
+    const live = helpManifest.publishedSlugs(lang, DRAFTS)
+    for (const slug of live) {
+      const article = text[lang].articles[slug]
+      const page = html(`${dir}help/${slug}/index.html`)
+      const where = `${dir}help/${slug}`
+      assert.equal(decode(page.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? ''), article.title, `${where}: the h1 is not the question`)
+      assert.ok(page.includes(`data-checked="${article.checked}"`), `${where}: no checked month`)
+      assert.match(page, /data-help-stuck[\s\S]*?mailto:/, `${where}: the stuck block has no mail button`)
+      assert.ok(!page.includes('id="contact-band-title"'), `${where}: the contact band is still there`)
+      for (const other of article.related.filter((r) => live.includes(r))) {
+        assert.ok(page.includes(`href="/${dir}help/${other}/"`), `${where}: no link to ${other}`)
+      }
+    }
+    if (live.length === 0) continue
+    const index = html(`${dir}help/index.html`)
+    for (const group of ['m365', 'equipment']) {
+      const section = index.match(new RegExp(`data-help-group="${group}"[\\s\\S]*?</section>`))?.[0] ?? ''
+      for (const a of helpManifest.helpArticles.filter((x) => x.group === group && live.includes(x.slug))) {
+        assert.ok(section.includes(`href="/${dir}help/${a.slug}/"`), `${dir}help: ${a.slug} is not under ${group}`)
+      }
+    }
+  }
+})
+
+test('Help: the renewal reminder - a labelled date, nothing to press until a date is picked, a file and a Google link', () => {
+  const src = source('src/components/RenewalReminder.tsx')
+  assert.match(src, /<input[^>]*type="date"/, 'no date field')
+  const id = src.match(/<input[^>]*id=\{?["'`]?([\w-]+)/)?.[1]
+  assert.ok(id && new RegExp(`<label[^>]*htmlFor=\\{?["'\`]${id}`).test(src), 'the date field has no label of its own')
+  assert.ok((src.match(/disabled\b/g) ?? []).length >= 2, 'both actions must start disabled')
+  assert.match(src, /new Blob\([^)]*type: 'text\/calendar/, 'the download is not a calendar file')
+  assert.match(src, /\.ics\b/, 'the file has no .ics name')
+  assert.match(src, /target="_blank"[^>]*rel="noopener noreferrer"|rel="noopener noreferrer"[^>]*target="_blank"/, 'the Google link must open in a new tab, safely')
+  assert.match(src, /role="status"/, 'a past date is not announced')
+  assert.match(source('src/components/Help.tsx'), /<RenewalReminder\b/, 'the reminder block renders nothing')
+  for (const lang of ['ge', 'en']) {
+    const dir = lang === 'ge' ? '' : 'en/'
+    if (!helpManifest.publishedSlugs(lang, DRAFTS).includes('licence-expiry')) continue
+    const page = html(`${dir}help/licence-expiry/index.html`)
+    const box = page.match(/data-renewal-reminder[\s\S]*?<\/section>/)?.[0] ?? ''
+    assert.match(box, /type="date"/, `${dir}help/licence-expiry: no date field`)
+    assert.equal((box.match(/disabled=""/g) ?? []).length, 2, `${dir}help/licence-expiry: both actions should start disabled`)
+  }
+})
+
+test('Help text keeps the copy rules, drafts included', async () => {
+  // drafts too: an article waiting for the owner's review must not hide a breach
+  const strings = (v) =>
+    typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []
+  const otherBrands = /\b(Dell|HP|Lenovo|Cisco|Apple|Samsung|Asus|Acer|Canon|Epson|Zoom|Google Meet)\b/
+  // lari and dollar as words (not inside popular, პოპულარული), and the currency signs
+  const price = /(?<![ა-ჿ])(ლარ|დოლარ)|\bGEL\b|₾|\$|€/
+  for (const lang of ['ge', 'en']) {
+    const { help } = await import(`../src/help/${lang}.ts`)
+    for (const s of strings(help)) {
+      const where = `${lang}: "${s.slice(0, 70)}"`
+      assert.ok(!s.includes('—'), `${where} has an em dash (U+2014)`)
+      assert.ok(!s.includes('BUZ Group'), `${where} says BUZ Group`)
+      assert.doesNotMatch(s, price, `${where} names a price`)
+      assert.doesNotMatch(s, otherBrands, `${where} names another brand`)
+      if (lang === 'ge') {
+        assert.doesNotMatch(s, /[Ѐ-ӿ]/, `${where} has a Russian letter`)
+        assert.ok(!s.includes('მაგ.,'), `${where}: "მაგ." takes no comma`)
+        assert.doesNotMatch(s, /[A-Za-z0-9]-[ა-ჿ]/, `${where}: a Latin word and its Georgian ending need U+2011`)
+        // the site asks "გსურთ", never the casual "გინდათ" (owner, 2 December 2026)
+        assert.ok(!s.includes('გინდათ'), `${where}: say გსურთ, not გინდათ`)
+        // apps are "აპლიკაციები", as on the Microsoft 365 page; "პროგრამები" only in "მავნე პროგრამები" (owner, 2 December 2026)
+        assert.doesNotMatch(s, /(?<!მავნე )პროგრამ/, `${where}: say აპლიკაციები, not პროგრამები`)
+        // ნუ takes the present (ნუ წაშლით) or არ the optative (არ წაშალოთ), never ნუ with the aorist (ნუ წაშალეთ)
+        assert.doesNotMatch(s, /ნუ [ა-ჿ]+ეთ(?![ა-ჿ])/, `${where}: ნუ with the aorist`)
+      }
+    }
+    for (const [slug, article] of Object.entries(help.articles)) {
+      for (const block of article.body) {
+        if (!('link' in block)) continue
+        const { href } = block.link
+        const where = `${lang}: ${slug} links to ${href}`
+        if (/^https?:/.test(href)) assert.match(href, /^https:\/\/(learn|support)\.microsoft\.com\//, `${where}: only Microsoft Learn or Support`)
+        else assert.match(href, /^\/(en\/)?([a-z0-9-]+\/)*$/,`${where}: not a page of this site`)
+      }
+    }
+  }
+})
+
+test('Help sits in the desktop header only from 1150px, where the Georgian header still fits (owner, 25 November 2026)', () => {
+  for (const [lang, dir] of [['ge', ''], ['en', 'en/']]) {
+    if (helpManifest.publishedSlugs(lang, DRAFTS).length === 0) continue
+    const header = html(`${dir}index.html`).match(/<header[\s\S]*?<\/header>/)?.[0] ?? ''
+    const links = [...header.matchAll(new RegExp(`<a[^>]*href="/${dir}help/"[^>]*>`, 'g'))].map((m) => m[0])
+    assert.equal(links.length, 2, `${dir}: the header should link Help twice (bar and phone menu)`)
+    assert.match(links[0], /max-\[1150px\]:hidden/, `${dir}: Help in the bar should wait for 1150px`)
+    assert.doesNotMatch(links[1], /max-\[1150px\]:hidden/, `${dir}: the phone menu always lists Help`)
+  }
+  assert.match(css(), /max-\\\[1150px\\\]\\:hidden/, 'the 1150px rule is not in the CSS')
+})
+
+test('the price form says thank you only when the form service confirms the request (Gemini review, 2 December 2026)', () => {
+  const contact = source('src/components/Contact.tsx')
+  // Web3Forms can answer 200 with { success: false }: a request lost behind a thank-you screen is a lost lead
+  assert.match(contact, /await res\.json\(\)/, 'the form never reads the service reply')
+  assert.match(contact, /success === false/, 'the form ignores { success: false }')
+})
+
+test('the plan quiz keeps "+ Copilot" in the price request (Gemini review, 2 December 2026)', () => {
+  assert.match(source('src/routes.ts'), /export const inquireHref = \([^)]*add\?: 'copilot'\)/, 'inquireHref cannot add Copilot')
+  assert.match(source('src/components/PlanQuiz.tsx'), /inquireHref\(result\.plan, lang, result\.copilot \? 'copilot' : undefined\)/, 'the quiz price button drops Copilot')
+  const contact = source('src/components/Contact.tsx')
+  assert.match(contact, /\.get\('add'\) === 'copilot'/, 'the form never reads ?add=copilot')
+  assert.match(contact, /t\.products\.copilot/, 'the form does not name Copilot in the message')
+})
+
+test('the quiz counter is read once: focus moves to the question, so it is no live region (Gemini review, 2 December 2026)', () => {
+  assert.doesNotMatch(source('src/components/PlanQuiz.tsx'), /aria-live/)
+})
+
+test('the reminder file stays downloadable long enough for an iPhone (Gemini review, 2 December 2026)', () => {
+  const delay = source('src/components/RenewalReminder.tsx').match(/setTimeout\(\(\) => URL\.revokeObjectURL\(url\), ([\d_]+)\)/)?.[1]
+  assert.ok(delay, 'the download link is never released')
+  assert.ok(Number(delay.replaceAll('_', '')) >= 40_000, `the file link is released after ${delay} ms; iPhones need longer`)
+})
+
+test('/home/ is no address: its 404 page hydrates as the 404 page (Gemini review, 2 December 2026)', () => {
+  // Cloudflare answers /home/ with 404.html; if the client read it as Home, React would swap the 404 for the home page
+  assert.match(source('src/routes.ts'), /parts\[0\] !== 'home'/)
+})
+
+test('the email-app fallback writes to the office of the page and an old status clears on the next try (Gemini review, 2 December 2026)', () => {
+  const contact = source('src/components/Contact.tsx')
+  assert.match(contact, /mailto:\$\{office\.email\}\?subject=/, 'the fallback writes to the Tbilisi inbox from the Baku pages')
+  assert.doesNotMatch(contact, /mailto:\$\{site\.email\}/)
+  const submit = contact.slice(contact.indexOf('const onSubmit'), contact.indexOf("setStatus('sending')"))
+  assert.match(submit, /setStatus\('idle'\)/, 'an old error stays on screen when the next try fails a check')
 })

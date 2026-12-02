@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n/LanguageContext';
-import type { Lang, PageId } from '../i18n/types';
-import { htmlLang, isProductPage, pagePath, productPages } from '../routes';
+import type { Lang, NavId, PageId } from '../i18n/types';
+import { publishedSlugs } from '../help/manifest';
+import { htmlLang, isProductPage, pagePath, productPages, samePageIn } from '../routes';
 import BuzLogo from './BuzLogo';
-import { ChevronDown, Close, Menu, pageIcons } from './icons';
+import { ChevronDown, ClipboardCheck, Close, Menu, pageIcons } from './icons';
 import { btn } from './ui';
 
 /** Each language named in itself; the button shows the short code. */
@@ -16,6 +17,9 @@ const LANGS: { id: Lang; code: string; name: string }[] = [
 
 /** Pages linked directly from the header (products sit in their own menu). */
 const DIRECT = ['services', 'about', 'contact'] as const satisfies readonly PageId[];
+/** With Help, after Services: only in a language with a published article (src/help/manifest.ts). */
+const directFor = (lang: Lang): readonly (PageId & NavId)[] =>
+  publishedSlugs(lang).length > 0 ? ['services', 'help', 'about', 'contact'] : DIRECT;
 
 /* A Brand Teal underline slides in from the left on hover and stays for the current page. */
 const navLink =
@@ -170,6 +174,20 @@ function ProductsMenu() {
               </li>
             );
           })}
+          {/* The plan quiz, set apart under the product pages: for visitors who don't know which plan to ask for. */}
+          <li className="mt-1 border-t border-white/12 pt-1">
+            <a
+              href={pagePath('which-plan', lang)}
+              aria-current={page === 'which-plan' ? 'page' : undefined}
+              className="flex h-full gap-3 rounded-lg p-3 transition-colors hover:bg-white/8 aria-[current=page]:bg-white/8"
+            >
+              <ClipboardCheck className="mt-0.5 size-5 shrink-0 text-brand-teal" />
+              <span>
+                <span className="block font-extrabold text-white">{t.quiz.label}</span>
+                <span className="mt-0.5 block text-sm leading-snug text-light/75">{t.quiz.lead}</span>
+              </span>
+            </a>
+          </li>
         </ul>
       </div>
     </div>
@@ -178,7 +196,7 @@ function ProductsMenu() {
 
 /** The same page in each language, in a small menu. Esc, a click outside or tabbing out closes it. */
 function LangMenu() {
-  const { lang, page, t } = useLang();
+  const { lang, page, article, t } = useLang();
   const [open, setOpen] = useState(false);
   /* Until the button is first pointed at, focused or pressed, the menu is display:none: otherwise its language names
      (Русский, Azərbaycanca) make every page download Inter's Cyrillic and Latin-extended bold. Once armed it stays
@@ -244,7 +262,7 @@ function LangMenu() {
           {LANGS.map((l) => (
             <li key={l.id}>
               <a
-                href={pagePath(page, l.id)}
+                href={samePageIn(page, l.id, article)}
                 hrefLang={htmlLang[l.id]}
                 lang={htmlLang[l.id]}
                 aria-current={lang === l.id ? 'true' : undefined}
@@ -265,6 +283,7 @@ function LangMenu() {
 
 export function Header() {
   const { lang, page, t } = useLang();
+  const direct = directFor(lang);
   const [open, setOpen] = useState(false);
   const { scrolled, down } = useScrollState();
   const headerRef = useRef<HTMLElement>(null);
@@ -336,8 +355,16 @@ export function Header() {
 
         <nav aria-label={t.a11y.mainNav} className="hidden items-center gap-1 lg:flex">
           <ProductsMenu />
-          {DIRECT.map((id) => (
-            <a key={id} href={pagePath(id, lang)} aria-current={page === id ? 'page' : undefined} className={navLink}>
+          {/* Help waits for 1150px: with it, the Georgian bar needs 1129px to keep its side margins, and a Windows
+              scrollbar takes 15px of the window (owner's choice, 25 November 2026: "about 1100"). Below that it is
+              in the footer and the phone menu. */}
+          {direct.map((id) => (
+            <a
+              key={id}
+              href={pagePath(id, lang)}
+              aria-current={page === id ? 'page' : undefined}
+              className={id === 'help' ? `${navLink} max-[1150px]:hidden` : navLink}
+            >
               {t.nav[id]}
             </a>
           ))}
@@ -379,7 +406,12 @@ export function Header() {
                 </a>
               </li>
             ))}
-            {DIRECT.map((id) => (
+            <li>
+              <a href={pagePath('which-plan', lang)} aria-current={page === 'which-plan' ? 'page' : undefined} className={`${mobileLink} pl-4`}>
+                {t.quiz.label}
+              </a>
+            </li>
+            {direct.map((id) => (
               <li key={id}>
                 <a href={pagePath(id, lang)} aria-current={page === id ? 'page' : undefined} className={mobileLink}>
                   {t.nav[id]}

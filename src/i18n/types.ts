@@ -1,12 +1,17 @@
+import type { AnswerValues, QuestionId, ReasonId } from '../quiz/plan';
+
 /** Georgian (root), English, Azerbaijani, Russian. AZ and RU show the Baku office (officeFor in config/site.ts). */
 export type Lang = 'ge' | 'en' | 'az' | 'ru';
 
 /** Product pages, in menu order. Microsoft 365 always leads; the slug is the id. */
 export type ProductPageId = 'microsoft-365' | 'it-equipment' | 'ideahub';
-/** notFound is built as 404.html, not as an address. */
-export type PageId = 'home' | ProductPageId | 'services' | 'about' | 'contact' | 'privacy' | 'notFound';
-/** Header menu entries; "products" opens the product page list. */
-export type NavId = 'home' | 'products' | 'services' | 'about' | 'contact';
+/**
+ * notFound is built as 404.html, not as an address. which-plan is the plan quiz. help is the Help index and its
+ * articles (/help/, /help/<slug>/), Georgian and English only, built only once published (src/help/manifest.ts).
+ */
+export type PageId = 'home' | ProductPageId | 'which-plan' | 'services' | 'about' | 'contact' | 'privacy' | 'help' | 'notFound';
+/** Header menu entries; "products" opens the product page list; "help" shows only where Help is published. */
+export type NavId = 'home' | 'products' | 'services' | 'about' | 'contact' | 'help';
 export type BusinessPlanId = 'business-basic' | 'business-standard' | 'business-premium';
 /** Microsoft offers beyond the Business plans (Microsoft 365 page). */
 export type MicrosoftExtraId = 'e3' | 'e5' | 'copilot' | 'windows-office';
@@ -211,6 +216,34 @@ export interface Dict {
     /** GE/EN only: they show the Georgian company, but the ISO certificates belong to the Baku one. */
     isoHolder?: string;
     privacy: string;
+  };
+  /**
+   * The plan quiz (its own page, which-plan; the rule lives in src/quiz/plan.ts). label and lead also name it in the
+   * Products menu; teaser is the quiet link to it beside the Microsoft 365 buttons. counter has {n} and {total}.
+   */
+  quiz: {
+    label: string;
+    title: string;
+    lead: string;
+    /** Without JavaScript the quiz cannot run: this line, then links to the plans and the quote form. */
+    noScript: string;
+    teaser: string;
+    counter: string;
+    back: string;
+    restart: string;
+    questions: Record<QuestionId, string>;
+    /** A smaller line of examples under a question, where it needs one. */
+    hints: Partial<Record<QuestionId, string>>;
+    options: { [K in QuestionId]: Record<AnswerValues[K], string> };
+    /** Above the suggested plan ("We suggest:"). */
+    recommend: string;
+    /** After the plan name when the visitor wants the AI assistant. */
+    plusCopilot: string;
+    /** One line per answer that decided the result, in the words of the plan descriptions. */
+    reasons: Record<ReasonId, string>;
+    mix: string;
+    /** The link to the free licence audit under the result. */
+    audit: string;
   };
   privacy: {
     title: string;

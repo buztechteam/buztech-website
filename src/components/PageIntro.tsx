@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useLang } from '../i18n/LanguageContext';
 import { arriveProps } from '../motion/reveal';
-import { isProductPage, pagePath } from '../routes';
+import { helpPath, isProductPage, pagePath } from '../routes';
 import { GEAR_PATH, ICON_H, ICON_W, WING_RADIUS, WINGS } from './buzLogoPaths';
 
 /**
@@ -18,8 +18,13 @@ export function PageIntro({
   /** Extra content at the foot of the band, e.g. the facts on About or the price buttons on a product page. */
   children?: ReactNode;
 }) {
-  const { lang, page, t } = useLang();
-  const trail = [t.nav.home, ...(isProductPage(page) ? [t.nav.products] : [])];
+  const { lang, page, article, t } = useLang();
+  /* Home is a link; "Products" is a label (it has no page of its own); a Help article links back to Help. */
+  const trail: { label: string; href?: string }[] = [
+    { label: t.nav.home, href: pagePath('home', lang) },
+    ...(isProductPage(page) ? [{ label: t.nav.products }] : []),
+    ...(page === 'help' && article ? [{ label: t.nav.help, href: helpPath(null, lang) }] : []),
+  ];
 
   return (
     <section className="relative isolate overflow-hidden bg-brand-gradient text-white">
@@ -62,11 +67,11 @@ export function PageIntro({
         </svg>
         <nav {...arriveProps(0)} aria-label={t.a11y.breadcrumb}>
           <ol className="flex flex-wrap items-center gap-x-2 text-sm text-light/85">
-            {trail.map((label, index) => (
+            {trail.map(({ label, href }) => (
               <li key={label} className="flex items-center gap-2">
-                {index === 0 ? (
+                {href ? (
                   /* 44px to tap; the negative margin keeps the trail its usual height. */
-                  <a href={pagePath('home', lang)} className="-my-3 inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:text-white hover:underline">
+                  <a href={href} className="-my-3 inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:text-white hover:underline">
                     {label}
                   </a>
                 ) : (

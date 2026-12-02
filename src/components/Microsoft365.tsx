@@ -23,6 +23,22 @@ export function PriceActions({ className = '' }: { className?: string }) {
   );
 }
 
+/**
+ * The quiet link to the plan quiz, beside the Microsoft 365 buttons (Home panel, Microsoft 365 page intro).
+ * Both sit on Navy, so it takes the on-dark recipe there (the About page's documents link).
+ */
+const textCtaOnDark =
+  'inline-flex min-h-11 items-center gap-1.5 font-extrabold text-white underline decoration-white/60 decoration-2 underline-offset-4 transition-colors duration-(--dur-hover) ease-soft hover:decoration-white';
+export function QuizLink({ className = '', onDark = false }: { className?: string; onDark?: boolean }) {
+  const { lang, t } = useLang();
+  return (
+    <a href={pagePath('which-plan', lang)} className={`${onDark ? textCtaOnDark : textCta} ${className}`}>
+      {t.quiz.teaser}
+      <ArrowRight className="size-4 shrink-0" />
+    </a>
+  );
+}
+
 /** The quiet price link on a card or row, with that product pre-selected in the form. */
 export function PriceLink({ product, className = '' }: { product: ProductId; className?: string }) {
   const { lang, t } = useLang();

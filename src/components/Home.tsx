@@ -4,6 +4,7 @@ import type { TeamId } from '../i18n/types';
 import { revealProps } from '../motion/reveal';
 import { inquireHref, pagePath } from '../routes';
 import { BoardIllustration } from './BoardIllustration';
+import { QuizLink } from './Microsoft365';
 import { ContactActions } from './ContactBand';
 import { ArrowRight, ClipboardCheck } from './icons';
 import { SpecList } from './SpecList';
@@ -17,11 +18,11 @@ export function M365Teaser() {
   const { lang, t } = useLang();
   const m = t.home.m365;
   return (
-    <section className="surface-light bg-light py-20 text-navy lg:py-24">
+    <section aria-labelledby="home-m365" className="surface-light bg-light py-20 text-navy lg:py-24">
       <div className="container-x">
         <div className="grid gap-10 rounded-[1.25rem] bg-navy p-6 text-light sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:p-12">
           <div className="flex flex-col items-start">
-            <h2 {...revealProps(0)} className={`${h2Class} text-white`}>{m.heading}</h2>
+            <h2 {...revealProps(0)} id="home-m365" className={`${h2Class} text-white`}>{m.heading}</h2>
             <p {...revealProps(1)} className={`${leadClass} text-light/85`}>{m.lead}</p>
             {/* The price is the primary action; comparing plans is the quieter one. */}
             <div {...revealProps(2)} data-hero-cta className="mt-8 flex flex-wrap gap-3">
@@ -32,6 +33,10 @@ export function M365Teaser() {
                 {m.compare}
                 <ArrowRight className="size-5" />
               </a>
+            </div>
+            {/* For visitors who don't know which plan to ask for; outside the buttons, so it doesn't hold back the phone bar. */}
+            <div {...revealProps(3)}>
+              <QuizLink onDark className="mt-4" />
             </div>
           </div>
 

@@ -54,7 +54,17 @@ export default defineConfig(({ mode, isSsrBuild }) => {
     plugins: [react(), tailwindcss(), siteMeta(env)],
     // The client build's manifest (dist/.vite/manifest.json) names the hashed files: scripts/prerender.mjs reads it to
     // preload each page's dictionary, the hero's script and the h1's font, then deletes it.
-    build: { target: 'es2022', manifest: !isSsrBuild },
+    // Help's text chunks (src/help/ge.ts, en.ts) are named help-…, so they never pass for a dictionary (src/i18n/ge.ts …).
+    build: {
+      target: 'es2022',
+      manifest: !isSsrBuild,
+      rolldownOptions: {
+        output: {
+          chunkFileNames: (chunk) =>
+            chunk.facadeModuleId?.replace(/\\/g, '/').includes('/src/help/') ? 'assets/help-[name]-[hash].js' : 'assets/[name]-[hash].js',
+        },
+      },
+    },
     // The footer year, fixed when the site is built so the pre-rendered page and the browser agree
     // (a year read in the browser would differ from the built HTML after New Year: a hydration mismatch).
     define: { __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()) },

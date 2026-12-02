@@ -1,5 +1,7 @@
 import { isoStandards, officeFor, showsCompanyDetails, site } from '../config/site';
 import { useLang } from '../i18n/LanguageContext';
+import { publishedSlugs } from '../help/manifest';
+import type { PageId } from '../i18n/types';
 import { isProductPage, pagePath, pages } from '../routes';
 import BuzLogo from './BuzLogo';
 import { Facebook, LinkedIn, WhatsApp } from './icons';
@@ -16,11 +18,17 @@ export function Footer() {
   const office = officeFor(lang);
   const company = showsCompanyDetails(lang);
   const f = t.footer;
-  const quickLinks = pages
+  // Help joins after Services, only in a language with a published article
+  const listed: PageId[] = pages.flatMap((page) => (page === 'services' && publishedSlugs(lang).length > 0 ? [page, 'help' as const] : [page]));
+  const quickLinks = listed
     .filter((page) => page !== 'privacy' && page !== 'home')
     .map((page) => ({
       page,
-      label: isProductPage(page) ? t.pages[page].label : t.nav[page as 'services' | 'about' | 'contact'],
+      label: isProductPage(page)
+        ? t.pages[page].label
+        : page === 'which-plan'
+          ? t.quiz.label
+          : t.nav[page as 'services' | 'help' | 'about' | 'contact'],
     }));
   const social = [
     { label: 'Facebook', href: office.social.facebook, Icon: Facebook },

@@ -6,11 +6,13 @@ import { ContactBand } from './components/ContactBand';
 import { Equipment, IdeaHub } from './components/Equipment';
 import { Events } from './components/Events';
 import { Footer } from './components/Footer';
+import { HelpPage } from './components/Help';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { AfterSale, M365Teaser, OnRequest } from './components/Home';
-import { Microsoft365, PriceActions } from './components/Microsoft365';
+import { Microsoft365, PriceActions, QuizLink } from './components/Microsoft365';
 import { PageIntro } from './components/PageIntro';
+import { PlanQuiz } from './components/PlanQuiz';
 import { Privacy } from './components/Privacy';
 import { ProductLinks } from './components/ProductLinks';
 import { QUICK_BAR_SPACE, QuickContactBar } from './components/QuickContactBar';
@@ -49,9 +51,17 @@ function pageBody(page: PageId, t: Dict, lang: Lang): ReactNode {
         <>
           <PageIntro title={t.pages[page].label} lead={t.m365.lead}>
             <PriceActions className="mt-8" />
+            <QuizLink onDark className="mt-4" />
           </PageIntro>
           {/* Ends in its own navy close and the contact band; the menu already links the other products. */}
           <Microsoft365 />
+        </>
+      );
+    case 'which-plan':
+      return (
+        <>
+          <PageIntro title={t.quiz.title} lead={t.quiz.lead} />
+          <PlanQuiz />
         </>
       );
     case 'it-equipment':
@@ -127,6 +137,8 @@ function pageBody(page: PageId, t: Dict, lang: Lang): ReactNode {
           <Privacy />
         </>
       );
+    case 'help':
+      return <HelpPage />;
     case 'notFound':
       return (
         <>
@@ -142,8 +154,10 @@ function pageBody(page: PageId, t: Dict, lang: Lang): ReactNode {
 }
 
 export default function App() {
-  const { lang, page, t } = useLang();
+  const { lang, page, article, t } = useLang();
   const quickBar = page !== 'contact';
+  /* Contact has the form itself; a Help article ends in its own contact buttons (with mail) instead of the band. */
+  const band = page !== 'contact' && !(page === 'help' && article);
   // after hydration, so server and client markup match
   useEffect(() => initReveal(), []);
   return (
@@ -157,7 +171,7 @@ export default function App() {
       <Header />
       <main id="main">
         {pageBody(page, t, lang)}
-        {page !== 'contact' && <ContactBand />}
+        {band && <ContactBand />}
       </main>
       <Footer />
       {quickBar && (

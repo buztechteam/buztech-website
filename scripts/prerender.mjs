@@ -19,7 +19,7 @@ const root = process.cwd();
 const dist = path.join(root, 'dist');
 const ssrDir = path.join(root, 'dist-ssr');
 
-const { render, pages, langs, pagePath, htmlLang, offices, dictionaries } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
+const { render, routesFor, langs, pagePath, helpPath, helpPageLangs, htmlLang, offices, dictionaries } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
 const env = loadEnv('production', root, 'VITE_');
 const siteUrl = (env.VITE_SITE_URL ?? '').replace(/\/+$/, '');
 
@@ -180,7 +180,12 @@ function h1Font(html, where) {
 /** The preload links for one rendered page: the h1's font before the main script, its chunks after it. */
 function preloads(html, page, lang) {
   const font = h1Font(html, `${page} (${lang})`);
-  const chunks = new Set([...chunkFiles(`src/i18n/${lang}.ts`), ...(html.includes('data-hero-art') ? chunkFiles(HERO_SRC) : [])]);
+  const chunks = new Set([
+    ...chunkFiles(`src/i18n/${lang}.ts`),
+    ...(html.includes('data-hero-art') ? chunkFiles(HERO_SRC) : []),
+    // Help pages wait for their language's Help text before hydrating (src/help/loadHelp.ts)
+    ...(page === 'help' ? chunkFiles(`src/help/${lang}.ts`) : []),
+  ]);
   return {
     before: font ? [`<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}" />`] : [],
     after: [...chunks].map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`),
@@ -188,8 +193,8 @@ function preloads(html, page, lang) {
 }
 
 /** Fills the template for one page; `extraHead` lines go into the page-head block. */
-function pageHtml(page, lang, extraHead) {
-  const { html, meta } = render(page, lang);
+function pageHtml(page, lang, extraHead, article) {
+  const { html, meta } = render(page, lang, article);
   const { before, after } = preloads(html, page, lang);
   const head = [
     `<title>${esc(meta.title)}</title>`,
@@ -217,21 +222,25 @@ async function write(relPath, content) {
 const urls = [];
 for (const lang of langs) {
   const indexed = INDEXED.includes(lang);
-  for (const page of pages) {
-    const route = pagePath(page, lang);
+  // the pages, then Help's index and articles where published (src/routes.ts, src/help/manifest.ts)
+  for (const { page, article } of routesFor(lang)) {
+    const at = (l) => (page === 'help' ? helpPath(article ?? null, l) : pagePath(page, l));
+    const route = at(lang);
+    // a Help page points only to the languages it exists in
+    const alternates = page === 'help' ? INDEXED.filter((l) => helpPageLangs(article).includes(l)) : INDEXED;
     const head = indexed ? [] : ['<meta name="robots" content="noindex, follow" />'];
     if (siteUrl) {
       head.push(`<link rel="canonical" href="${siteUrl}${route}" />`, `<meta property="og:url" content="${siteUrl}${route}" />`);
       if (indexed) {
         head.push(
-          ...INDEXED.map((l) => `<link rel="alternate" hreflang="${htmlLang[l]}" href="${siteUrl}${pagePath(page, l)}" />`),
-          `<link rel="alternate" hreflang="x-default" href="${siteUrl}${pagePath(page, 'ge')}" />`,
+          ...alternates.map((l) => `<link rel="alternate" hreflang="${htmlLang[l]}" href="${siteUrl}${at(l)}" />`),
+          `<link rel="alternate" hreflang="x-default" href="${siteUrl}${at(alternates[0])}" />`,
         );
         urls.push(`${siteUrl}${route}`);
       }
       if (page === 'home' && lang === 'ge') head.push(websiteLd());
     }
-    await write(`${route}index.html`, pageHtml(page, lang, head));
+    await write(`${route}index.html`, pageHtml(page, lang, head, article));
   }
   /* Cloudflare serves the nearest 404.html: /en/anything gets the English one. */
   await write(`${pagePath('home', lang)}404.html`, pageHtml('notFound', lang, ['<meta name="robots" content="noindex" />']));

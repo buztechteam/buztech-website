@@ -18,6 +18,13 @@ test('crawlers and requests without Accept-Language keep the Georgian home', () 
   assert.equal(visit({ acceptLanguage: '', country: 'US' }), 'ge')
 })
 
+test("Google's URL inspection and GoogleOther keep the Georgian home, though they don't say bot (Gemini review, 2 December 2026)", () => {
+  const android = 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
+  for (const userAgent of [`${android} (compatible; Google-InspectionTool/1.0;)`, `${android} (compatible; GoogleOther)`]) {
+    assert.equal(visit({ userAgent, acceptLanguage: 'en-US', country: 'US' }), 'ge', userAgent)
+  }
+})
+
 test("the browser's first language wins when it is Georgian, Azerbaijani or Russian", () => {
   assert.equal(visit({ acceptLanguage: 'ka-GE,ka;q=0.9,en;q=0.8', country: 'DE' }), 'ge')
   assert.equal(visit({ acceptLanguage: 'ru-RU,ru;q=0.9', country: 'GE' }), 'ru')

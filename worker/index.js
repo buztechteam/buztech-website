@@ -9,7 +9,7 @@
 const RUSSIAN = new Set(['RU', 'BY', 'KZ', 'KG', 'UZ', 'TJ']);
 
 /** Crawlers and link-preview fetchers always get "/" as it is, so search and shared links see Georgian. */
-const BOTS = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|linkedin|skype|discord|embedly|lighthouse|pagespeed/i;
+const BOTS = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|linkedin|skype|discord|embedly|lighthouse|pagespeed|googleother|google-inspectiontool/i;
 
 const HOME = { en: '/en/', az: '/az/', ru: '/ru/' };
 

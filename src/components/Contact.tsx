@@ -111,6 +111,7 @@ export function Contact() {
   const companyRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const thanksRef = useRef<HTMLHeadingElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
   const [product, setProduct] = useState<Selection>('');
   /* True when a price link brought the visitor here (?product): the form then says what is being requested. */
   const [fromLink, setFromLink] = useState(false);
@@ -137,12 +138,21 @@ export function Contact() {
     if (valid) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  /* Price buttons link here with ?product=<id>; pre-select it when it is a known option. */
+  /*
+    Price buttons link here with ?product=<id>; pre-select it when it is a known option. The plan quiz can add
+    Copilot to a plan (&add=copilot): it goes in the message, where the visitor sees it and can change it.
+  */
   useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get('product');
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get('product');
     if (requested && isProductId(requested)) {
       setProduct(requested);
       setFromLink(true);
+      const box = messageRef.current;
+      if (params.get('add') === 'copilot' && box && !box.value) {
+        box.value = `+ ${t.products.copilot}`;
+        setMessageLength(box.value.length);
+      }
     }
   }, []);
 
@@ -176,6 +186,9 @@ export function Contact() {
       setStatus('success');
       return;
     }
+
+    /* A new try starts clean: an old error or email-app note goes, even if a field check stops this one. */
+    setStatus('idle');
 
     const company = String(data.get('company') ?? '').trim().slice(0, MAX_COMPANY);
     const email = String(data.get('email') ?? '').trim();
@@ -225,7 +238,9 @@ export function Contact() {
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(payload),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        /* Web3Forms can answer 200 with { success: false } (a bad key, a failed check): thank only a confirmed request. */
+        const reply: { success?: boolean } = await res.json().catch(() => ({}));
+        if (!res.ok || reply.success === false) throw new Error(`HTTP ${res.status}`);
         setSent({ company, email, phone, product: productName, quantity });
         setStatus('success');
       } catch {
@@ -236,7 +251,7 @@ export function Contact() {
 
     /* No endpoint configured: hand the request to the visitor's email app. */
     const body = [`${c.fields.company}: ${company}`, `${c.fields.email}: ${email}`, `${c.fields.phone}: ${phone || '-'}`, `${c.fields.product}: ${productName || '-'}`, `${c.fields.quantity}: ${quantity || '-'}`, '', message].join('\n');
-    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${office.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setStatus('mailto');
     setMailtoPause(true);
     window.setTimeout(() => setMailtoPause(false), MAILTO_PAUSE);
@@ -418,6 +433,7 @@ export function Contact() {
                 {c.fields.message}
               </label>
               <textarea
+                ref={messageRef}
                 id="message"
                 name="message"
                 rows={4}
