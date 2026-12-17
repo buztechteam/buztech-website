@@ -8,6 +8,8 @@ import type { NewsContent } from './types';
 const loaders: Record<NewsLang, () => Promise<NewsContent>> = {
   ge: () => import('./ge').then((m) => m.news),
   en: () => import('./en').then((m) => m.news),
+  az: () => import('./az').then((m) => m.news),
+  ru: () => import('./ru').then((m) => m.news),
 };
 
 export const loadNews = (lang: NewsLang): Promise<NewsContent> => loaders[lang]();

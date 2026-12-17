@@ -18,9 +18,9 @@ export const news: NewsContent = {
     'report-az-interview': {
       title: 'From supplying hardware to digital architecture: how BUZ Tech turns corporate IT into a profit driver',
       summary:
-        'In an interview with Report.az, Ramil Zeynalov, regional director of BUZ Tech, explains how to turn investment in IT into a measurable business result.',
+        'In an interview with Report.az, Ramil Zeynalov, Chief Commercial Officer (CCO) of BUZ Tech, explains how to turn investment in IT into a measurable business result.',
       label: 'Report.az · Interview',
-      byline: 'Ramil Zeynalov, regional director of BUZ Tech',
+      byline: 'Ramil Zeynalov, Chief Commercial Officer (CCO) of BUZ Tech',
       coverAlt: 'Ramil Zeynalov in his office, with plants behind him',
       source: {
         firstPublished: 'First published by Report.az',
@@ -30,7 +30,7 @@ export const news: NewsContent = {
       },
       body: [
         { lead: 'Corporate IT is going through a major transformation: digital technology is moving beyond everyday technical support and becoming one of the key drivers of a business\'s profitability, resilience and competitiveness. How fast a company grows and where it stands in its market now depend to a large extent on the quality of its IT infrastructure, how well its data is protected and how effectively it uses analytics.' },
-        { lead: 'How can local businesses adapt to new technological challenges, which solutions help optimise costs, and how can investment in IT be turned into a measurable economic result? Ramil Zeynalov, regional director of BUZ Tech, spoke to Report.az about this.' },
+        { lead: 'How can local businesses adapt to new technological challenges, which solutions help optimise costs, and how can investment in IT be turned into a measurable economic result? Ramil Zeynalov, Chief Commercial Officer (CCO) of BUZ Tech, spoke to Report.az about this.' },
         { lead: 'Here is the interview:' },
         { q: 'The IT landscape grows more complex every year, and businesses expect more and more from technology. What is BUZ Tech\'s main mission in the market now?' },
         { p: 'BUZ Tech\'s many years in the IT market let us understand not only what businesses need now, but also where the industry is heading. We can see how companies\' technology priorities, their infrastructure requirements and their approaches to managing IT resources are changing.' },

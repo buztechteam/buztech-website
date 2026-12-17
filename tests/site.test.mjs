@@ -53,7 +53,7 @@ const helpManifest = await import('../src/help/manifest.ts')
 const helpPageCount = ['ge', 'en'].map((l) => helpManifest.publishedSlugs(l, DRAFTS).length).reduce((sum, n) => sum + (n ? n + 1 : 0), 0)
 const newsManifest = await import('../src/news/manifest.ts')
 /** News pages: each language's published articles, plus its list when it has any. */
-const newsPageCount = ['ge', 'en'].map((l) => newsManifest.publishedNews(l).length).reduce((sum, n) => sum + (n ? n + 1 : 0), 0)
+const newsPageCount = ['ge', 'en', 'az', 'ru'].map((l) => newsManifest.publishedNews(l).length).reduce((sum, n) => sum + (n ? n + 1 : 0), 0)
 
 test('every page is built: 9 pages in four languages, the 404s, and the published Help and News pages', () => {
   // 9 pages in each of Georgian, English, Azerbaijani and Russian (the plan quiz is the ninth), plus the four 404 pages
@@ -377,7 +377,7 @@ test('only Microsoft and Huawei are named', () => {
   // HPE, Dell, Fortinet and Sophos): its page and its text chunk are skipped, nothing else. The News list is checked.
   // News text chunks are named news-… (vite.config.ts)
   const quoted = new Set(walk(join(dist, 'assets')).filter((f) => /^news-/.test(rel(f).replace(/^assets\//, ''))))
-  for (const [lang, dir] of [['ge', ''], ['en', 'en/']]) {
+  for (const [lang, dir] of [['ge', ''], ['en', 'en/'], ['az', 'az/'], ['ru', 'ru/']]) {
     for (const slug of newsManifest.publishedNews(lang)) quoted.add(join(dist, `${dir}news/${slug}/index.html`))
   }
   const unapproved =
@@ -390,8 +390,16 @@ test('only Microsoft and Huawei are named', () => {
 })
 
 test('no prices or reply times are promised', () => {
+  // A News article quotes someone's words as published: its "today" is not a reply time (the Report.az interview says
+  // "сегодня", "bu gün"). Prices are checked there too.
+  const quoted = new Set(
+    ['ge', 'en', 'az', 'ru'].flatMap((l) => newsManifest.publishedNews(l).map((slug) => join(dist, `${l === 'ge' ? '' : `${l}/`}news/${slug}/index.html`))),
+  )
+  const price = /\d+\s?(₾|GEL|USD|EUR|AZN|₼|manat|₽|руб|\$)|[₾$€₼₽]\s?\d/i
+  const replyTime = /დღესვე|\btoday\b|сегодня|bu gün|24 hours|same day/i
   for (const file of pages()) {
-    const found = text(readFileSync(file, 'utf8')).match(/დღესვე|\btoday\b|сегодня|bu gün|24 hours|same day|\d+\s?(₾|GEL|USD|EUR|AZN|₼|manat|₽|руб|\$)|[₾$€₼₽]\s?\d/i)
+    const page = text(readFileSync(file, 'utf8'))
+    const found = page.match(price) ?? (quoted.has(file) ? null : page.match(replyTime))
     assert.equal(found, null, `${rel(file)}: "${found?.[0]}"`)
   }
 })

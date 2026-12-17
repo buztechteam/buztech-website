@@ -28,32 +28,35 @@ test('news: the list is newest first by date, whatever the manifest order', () =
   }
 })
 
-test('news: Georgian and English only, Latin slugs, real dates', () => {
-  assert.deepEqual(m.publishedNews('az'), [])
-  assert.deepEqual(m.publishedNews('ru'), [])
+const DIRS = ['', 'en/', 'az/', 'ru/']
+
+test('news: all four languages (owner, 17 December 2026), Latin slugs, real dates', () => {
+  for (const lang of ['ge', 'en', 'az', 'ru']) assert.ok(m.publishedNews(lang).includes(SLUG), `${lang}: the interview is not published`)
   for (const a of m.newsArticles) {
     assert.match(a.slug, /^[a-z0-9-]+$/, a.slug)
     assert.match(a.date, /^\d{4}-\d{2}-\d{2}$/, `${a.slug}: date ${a.date}`)
     assert.ok(!Number.isNaN(Date.parse(a.date)), `${a.slug}: ${a.date} is not a date`)
   }
-  assert.deepEqual(m.newsLangs(SLUG), ['ge', 'en'])
+  assert.deepEqual(m.newsLangs(SLUG), ['ge', 'en', 'az', 'ru'])
 })
 
-test('news: the list and article pages are built in Georgian and English, never in Azerbaijani or Russian', () => {
-  for (const rel of ['news/index.html', 'en/news/index.html', `news/${SLUG}/index.html`, `en/news/${SLUG}/index.html`]) {
-    assert.ok(existsSync(join(dist, rel)), `${rel} is not built`)
-  }
-  for (const rel of ['az/news/index.html', 'ru/news/index.html', `ru/news/${SLUG}/index.html`]) {
-    assert.ok(!existsSync(join(dist, rel)), `${rel} is built`)
+test('news: the list and article pages are built in all four languages; only Georgian and English are in the sitemap', () => {
+  for (const dir of DIRS) {
+    for (const rel of [`${dir}news/index.html`, `${dir}news/${SLUG}/index.html`]) assert.ok(existsSync(join(dist, rel)), `${rel} is not built`)
   }
   const sitemap = page('sitemap.xml')
+  // Azerbaijani and Russian pages wait for a native speaker's read, like the rest of those sites: noindex, no sitemap
+  for (const dir of ['az/', 'ru/']) {
+    assert.ok(!sitemap.includes(`/${dir}news/`), `the sitemap lists /${dir}news/`)
+    assert.match(page(`${dir}news/${SLUG}/index.html`), /<meta name="robots" content="noindex, follow"/, `${dir}news/${SLUG}/ is indexable`)
+  }
   for (const path of ['/news/', '/en/news/', `/news/${SLUG}/`, `/en/news/${SLUG}/`]) {
     assert.ok(sitemap.includes(`<loc>https://buztech.ge${path}</loc>`), `the sitemap misses ${path}`)
   }
 })
 
 test('news list: a card per article with its photo, date and link', () => {
-  for (const dir of ['', 'en/']) {
+  for (const dir of DIRS) {
     const list = page(`${dir}news/index.html`)
     const main = list.slice(list.indexOf('<main'), list.indexOf('</main>'))
     assert.match(main, new RegExp(`<a[^>]*href="/${dir}news/${SLUG}/"`), `${dir}news/: no link to the article`)
@@ -64,7 +67,7 @@ test('news list: a card per article with its photo, date and link', () => {
 })
 
 test('news article: title, date, the Report.az link at the top and the end, questions in bold, photos credited', () => {
-  for (const dir of ['', 'en/']) {
+  for (const dir of DIRS) {
     const article = page(`${dir}news/${SLUG}/index.html`)
     const main = article.slice(article.indexOf('<main'), article.indexOf('</main>'))
     const where = `${dir}news/${SLUG}/`
@@ -83,7 +86,7 @@ test('news article: title, date, the Report.az link at the top and the end, ques
 })
 
 test('news article: shared links preview with its own title, description and a 1200x630 picture', () => {
-  for (const dir of ['', 'en/']) {
+  for (const dir of DIRS) {
     const article = page(`${dir}news/${SLUG}/index.html`)
     const head = article.slice(article.indexOf('<head>'), article.indexOf('</head>'))
     const meta = (prop) => head.match(new RegExp(`<meta property="${prop}" content="([^"]*)"`))?.[1]
@@ -109,14 +112,14 @@ test('news article: shared links preview with its own title, description and a 1
   assert.doesNotMatch(page('news/index.html'), /og:type" content="article"/)
 })
 
-test('news is linked from the header bar (from 1270px), the phone menu and the footer, in Georgian and English only', () => {
+test('news is linked from the header bar (from 1270px), the phone menu and the footer, in every language', () => {
   for (const [lang, dir] of [['ge', ''], ['en', 'en/'], ['az', 'az/'], ['ru', 'ru/']]) {
     const home = page(`${dir}index.html`)
     const footer = home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? ''
     const phone = home.match(/<div[^>]*id="mobile-nav"[\s\S]*?<\/nav>/)?.[0] ?? ''
     const bar = home.match(/<nav[^>]*lg:flex[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? ''
     const href = `href="/${dir}news/"`
-    const listed = lang === 'ge' || lang === 'en'
+    const listed = true
     assert.equal(footer.includes(href), listed, `${lang}: footer link to News`)
     assert.equal(phone.includes(href), listed, `${lang}: phone menu link to News`)
     // the Georgian bar needs 1250px with News, plus 15px for a Windows scrollbar (owner, 17 December 2026: "a separate section for news"); below that it
@@ -129,10 +132,11 @@ test('news is linked from the header bar (from 1270px), the phone menu and the f
   assert.match(css, /max-\\\[1270px\\\]\\:hidden/, 'the 1270px rule is not in the CSS')
 })
 
-test('news: the language menu goes to the same article, or home where News does not exist', () => {
+test('news: the language menu goes to the same article in each language', () => {
   const ge = page(`news/${SLUG}/index.html`)
   assert.match(ge, new RegExp(`href="/en/news/${SLUG}/"`), 'Georgian article: no link to the English one')
-  assert.match(ge, /href="\/az\/"/, 'Georgian article: Azerbaijani should go home')
+  assert.match(ge, new RegExp(`href="/az/news/${SLUG}/"`), 'Georgian article: no link to the Azerbaijani one')
+  assert.match(ge, new RegExp(`href="/ru/news/${SLUG}/"`), 'Georgian article: no link to the Russian one')
   assert.match(page(`en/news/${SLUG}/index.html`), new RegExp(`href="/news/${SLUG}/"`), 'English article: no link to the Georgian one')
 })
 
@@ -140,15 +144,17 @@ test('news text keeps the copy rules', async () => {
   const strings = (v) =>
     typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []
   const price = /(?<![ა-ჿ])(ლარ|დოლარ)|\bGEL\b|₾|\$|€/
-  for (const lang of ['ge', 'en']) {
+  for (const lang of ['ge', 'en', 'az', 'ru']) {
     const { news } = await import(`../src/news/${lang}.ts`)
     for (const s of strings(news)) {
       const where = `${lang}: "${s.slice(0, 70)}"`
       assert.doesNotMatch(s, /[–—]/, `${where} has a long dash`)
       assert.ok(!s.includes('BUZ Group'), `${where} says BUZ Group`)
       assert.ok(!s.includes('BUZ TECH'), `${where}: the name is written BUZ Tech`)
-      assert.doesNotMatch(s, /\bCCO\b|commercial director|კომერციული დირექტორ/i, `${where}: his title is regional director`)
+      // his title as the original gives it, CCO (owner, 17 December 2026; it replaced "regional director")
+      assert.doesNotMatch(s, /regional director|რეგიონულ(ი|მა) დირექტორ/i, `${where}: his title is CCO, as in the original`)
       assert.doesNotMatch(s, price, `${where} names a price`)
+      if (lang === 'az') assert.doesNotMatch(s, /[Ѐ-ӿ]/, `${where} has a Russian letter`)
       if (lang === 'ge') {
         assert.doesNotMatch(s, /[Ѐ-ӿ]/, `${where} has a Russian letter`)
         assert.doesNotMatch(s, /[A-Za-z0-9.]-[ა-ჿ]/, `${where}: a Latin word and its Georgian ending need U+2011`)
@@ -157,13 +163,13 @@ test('news text keeps the copy rules', async () => {
       }
     }
     const a = news.articles[SLUG]
-    assert.match(a.byline, lang === 'ge' ? /რეგიონული დირექტორი/ : /regional director/, `${lang}: the byline gives his title`)
+    assert.match(a.byline, /\(CCO\)/, `${lang}: the byline gives his title, CCO`)
     assert.equal(a.body.filter((b) => 'q' in b).length, 6, `${lang}: the interview has 6 questions`)
   }
 })
 
 test('news pages: Deep Teal stays off text (4.1:1 on white is short of AA), and the pull quote is not read twice', () => {
-  for (const rel of ['news/index.html', 'en/news/index.html', `news/${SLUG}/index.html`, `en/news/${SLUG}/index.html`]) {
+  for (const rel of DIRS.flatMap((dir) => [`${dir}news/index.html`, `${dir}news/${SLUG}/index.html`])) {
     const html = page(rel)
     const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
     // an element in Deep Teal may hold an icon or the large quote marks, never words (buz-tech-design: icons, borders, rings)

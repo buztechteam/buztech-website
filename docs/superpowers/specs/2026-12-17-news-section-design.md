@@ -5,7 +5,7 @@ Approved by the owner on 17 December 2026 ("Go ahead"). The brief is the owner's
 
 ## Intent
 
-Report.az published an interview with Ramil Zeynalov, BUZ Tech's regional director, on 18 November 2026, in Russian
+Report.az published an interview with Ramil Zeynalov, BUZ Tech's Chief Commercial Officer (CCO), on 18 November 2026, in Russian
 only. The Facebook and LinkedIn posts about it must link to the full interview on buztech.ge, in the reader's
 language. More articles will follow (press, events, longer posts), so this is a section, not a one-off page.
 
@@ -33,7 +33,7 @@ language. More articles will follow (press, events, longer posts), so this is a 
   sitemap, and the text is a chunk of its own downloaded only on News pages.
 - Georgian reads as written in Georgian; "ლიცენზია/ლიცენზიები", never "გამოწერა"; a Latin word with a Georgian ending
   takes U+2011.
-- His title is "regional director" / "რეგიონული დირექტორი" everywhere.
+- His title is the original's, CCO: "Chief Commercial Officer (CCO)" / "კომერციული დირექტორი (CCO)" / "kommersiya direktoru (CCO)" (owner, 17 December 2026; first published as "regional director").
 - The interview text is a quote. It keeps his claims ("the largest Microsoft partner in the region") and the vendor names
   he gave (HPE, Dell, Fortinet, Sophos). The site's "only Microsoft and Huawei" check skips only the News text.
 - The photos are Report.az's, used with permission; each is credited "Photo: Report.az".

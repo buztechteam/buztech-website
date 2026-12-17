@@ -1,19 +1,20 @@
 /**
  * Which News articles exist, when each came out, its photos, and in which language each is published.
  *
- * News is Georgian and English only. An unpublished article is not built, linked or listed in the sitemap; while a
+ * News is in all four languages (owner, 17 December 2026; Azerbaijani and Russian pages stay noindex, like the rest of those
+ * sites, until a native speaker's read). An unpublished article is not built, linked or listed in the sitemap; while a
  * language has none, its News link and list page don't exist either. The owner approves each article before the push
  * that publishes it (spec 2026-12-17).
  *
- * Adding an article: a line here, its text in ge.ts and en.ts, and its photos in public/news/<slug>/.
+ * Adding an article: a line here, its text in ge.ts, en.ts, az.ts and ru.ts, and its photos in public/news/<slug>/.
  *
  * No runtime imports: Node imports this file directly in the tests.
  */
 
-export type NewsLang = 'ge' | 'en';
+export type NewsLang = 'ge' | 'en' | 'az' | 'ru';
 export type NewsSlug = 'report-az-interview';
 
-export const newsLangList: NewsLang[] = ['ge', 'en'];
+export const newsLangList: NewsLang[] = ['ge', 'en', 'az', 'ru'];
 
 export type NewsEntry = {
   slug: NewsSlug;
@@ -32,7 +33,7 @@ export const newsArticles: NewsEntry[] = [
     date: '2026-11-18',
     cover: '/news/report-az-interview/plants',
     share: '/news/report-az-interview/share.jpg',
-    published: { ge: true, en: true },
+    published: { ge: true, en: true, az: true, ru: true },
   },
 ];
 
@@ -46,7 +47,7 @@ export function newsLangs(slug: NewsSlug): NewsLang[] {
   return article ? newsLangList.filter((lang) => article.published[lang]) : [];
 }
 
-/** The articles built in a language, newest first ([] in Azerbaijani and Russian). */
+/** The articles built in a language, newest first. */
 export function publishedNews(lang: string): NewsSlug[] {
   if (!isNewsLang(lang)) return [];
   return newsArticles

@@ -4,8 +4,10 @@ import App from './App';
 import { help as helpEn } from './help/en';
 import { help as helpGe } from './help/ge';
 import { HelpProvider } from './help/HelpContext';
+import { news as newsAz } from './news/az';
 import { news as newsEn } from './news/en';
 import { news as newsGe } from './news/ge';
+import { news as newsRu } from './news/ru';
 import { isNewsSlug, newsEntry } from './news/manifest';
 import { NewsProvider } from './news/NewsContext';
 import { dictionaries } from './i18n/dictionaries';
@@ -21,7 +23,7 @@ export { dictionaries } from './i18n/dictionaries';
 /** Used only at build time by scripts/prerender.mjs. */
 export function render(page: PageId, lang: Lang, article?: ArticleSlug) {
   const help = page === 'help' ? (lang === 'en' ? helpEn : lang === 'ge' ? helpGe : undefined) : undefined;
-  const news = page === 'news' ? (lang === 'en' ? newsEn : lang === 'ge' ? newsGe : undefined) : undefined;
+  const news = page === 'news' ? { ge: newsGe, en: newsEn, az: newsAz, ru: newsRu }[lang] : undefined;
   let body = <App />;
   if (help) body = <HelpProvider help={help}>{body}</HelpProvider>;
   if (news) body = <NewsProvider news={news}>{body}</NewsProvider>;

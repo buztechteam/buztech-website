@@ -77,7 +77,7 @@ export const helpPageLangs = (article?: HelpSlug): Lang[] =>
 
 /** The languages a News page exists in: the article's, or for the list every language with an article. */
 export const newsPageLangs = (article?: NewsSlug): Lang[] =>
-  article ? newsLangs(article) : (['ge', 'en'] as const).filter((lang) => publishedNews(lang).length > 0);
+  article ? newsLangs(article) : langs.filter((lang) => publishedNews(lang).length > 0);
 
 /** Where the language menu sends a visitor: the same page, or that language's home when the page isn't there. */
 export function samePageIn(page: PageId, lang: Lang, article?: ArticleSlug): string {

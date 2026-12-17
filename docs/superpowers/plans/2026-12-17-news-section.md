@@ -14,7 +14,7 @@
 
 - Plain hyphen only; no U+2013/U+2014 anywhere in News text or UI.
 - A Latin word with a Georgian ending takes U+2011 (`BUZ Tech‑ის`).
-- Never "BUZ Group"; never "CCO"; his title is "regional director" / "რეგიონული დირექტორი".
+- Never "BUZ Group"; his title is the original's, CCO (owner, 17 December 2026; it replaced "regional director").
 - Georgian: "ლიცენზია", never "გამოწერა"; "გსურთ", never "გინდათ"; no Cyrillic.
 - News is Georgian and English only; Azerbaijani and Russian News addresses are 404.
 - The "only Microsoft and Huawei" test skips the News text chunks and article pages only.
