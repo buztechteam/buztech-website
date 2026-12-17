@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useLang } from '../i18n/LanguageContext';
 import { arriveProps } from '../motion/reveal';
-import { helpPath, isProductPage, pagePath } from '../routes';
+import { helpPath, isProductPage, newsPath, pagePath } from '../routes';
 import { GEAR_PATH, ICON_H, ICON_W, WING_RADIUS, WINGS } from './buzLogoPaths';
 
 /**
@@ -12,19 +12,25 @@ export function PageIntro({
   title,
   lead,
   children,
+  longTitle = false,
 }: {
   title: string;
   lead?: string;
+  /** A long article title: smaller on phones, so the article starts on the first screen. */
+  longTitle?: boolean;
   /** Extra content at the foot of the band, e.g. the facts on About or the price buttons on a product page. */
   children?: ReactNode;
 }) {
   const { lang, page, article, t } = useLang();
-  /* Home is a link; "Products" is a label (it has no page of its own); a Help article links back to Help. */
+  /* Home is a link; "Products" is a label (it has no page of its own); a Help or News article links back to its list. */
   const trail: { label: string; href?: string }[] = [
     { label: t.nav.home, href: pagePath('home', lang) },
     ...(isProductPage(page) ? [{ label: t.nav.products }] : []),
     ...(page === 'help' && article ? [{ label: t.nav.help, href: helpPath(null, lang) }] : []),
+    ...(page === 'news' && article ? [{ label: t.nav.news, href: newsPath(null, lang) }] : []),
   ];
+  /* A News article's trail ends at "News": its long title is the h1 right below, so repeating it only pushes the article down. */
+  const crumbTitle = !(page === 'news' && article);
 
   return (
     <section className="relative isolate overflow-hidden bg-brand-gradient text-white">
@@ -67,7 +73,7 @@ export function PageIntro({
         </svg>
         <nav {...arriveProps(0)} aria-label={t.a11y.breadcrumb}>
           <ol className="flex flex-wrap items-center gap-x-2 text-sm text-light/85">
-            {trail.map(({ label, href }) => (
+            {trail.map(({ label, href }, i) => (
               <li key={label} className="flex items-center gap-2">
                 {href ? (
                   /* 44px to tap; the negative margin keeps the trail its usual height. */
@@ -77,15 +83,20 @@ export function PageIntro({
                 ) : (
                   <span>{label}</span>
                 )}
-                <span aria-hidden="true">/</span>
+                {(crumbTitle || i < trail.length - 1) && <span aria-hidden="true">/</span>}
               </li>
             ))}
-            <li aria-current="page" className="font-extrabold text-white">
-              {title}
-            </li>
+            {crumbTitle && (
+              <li aria-current="page" className="font-extrabold text-white">
+                {title}
+              </li>
+            )}
           </ol>
         </nav>
-        <h1 {...arriveProps(1)} className="mt-4 text-[clamp(2rem,1.2rem+2.4vw,3.25rem)] leading-[1.15] font-extrabold tracking-tight text-balance break-words">
+        <h1
+          {...arriveProps(1)}
+          className={`mt-4 ${longTitle ? 'text-[clamp(1.5rem,1rem+2.2vw,3rem)]' : 'text-[clamp(2rem,1.2rem+2.4vw,3.25rem)]'} leading-[1.15] font-extrabold tracking-tight text-balance break-words`}
+        >
           {title}
         </h1>
         {lead && <p {...arriveProps(2)} className="mt-4 max-w-[40rem] text-lg leading-relaxed text-pretty text-light">{lead}</p>}

@@ -24,6 +24,7 @@ export const en: Dict = {
   },
   nav: {
     help: 'Help',
+    news: 'News',
     home: 'Home',
     products: 'Products',
     services: 'Services',

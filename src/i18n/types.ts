@@ -7,11 +7,12 @@ export type Lang = 'ge' | 'en' | 'az' | 'ru';
 export type ProductPageId = 'microsoft-365' | 'it-equipment' | 'ideahub';
 /**
  * notFound is built as 404.html, not as an address. which-plan is the plan quiz. help is the Help index and its
- * articles (/help/, /help/<slug>/), Georgian and English only, built only once published (src/help/manifest.ts).
+ * articles (/help/, /help/<slug>/), Georgian and English only, built only once published (src/help/manifest.ts). news is
+ * the News list and its articles (/news/, /news/<slug>/), the same way (src/news/manifest.ts).
  */
-export type PageId = 'home' | ProductPageId | 'which-plan' | 'services' | 'about' | 'contact' | 'privacy' | 'help' | 'notFound';
-/** Header menu entries; "products" opens the product page list; "help" shows only where Help is published. */
-export type NavId = 'home' | 'products' | 'services' | 'about' | 'contact' | 'help';
+export type PageId = 'home' | ProductPageId | 'which-plan' | 'services' | 'about' | 'contact' | 'privacy' | 'help' | 'news' | 'notFound';
+/** Header menu entries; "products" opens the product page list; "help" and "news" show only where published. */
+export type NavId = 'home' | 'products' | 'services' | 'about' | 'contact' | 'help' | 'news';
 export type BusinessPlanId = 'business-basic' | 'business-standard' | 'business-premium';
 /** Microsoft offers beyond the Business plans (Microsoft 365 page). */
 export type MicrosoftExtraId = 'e3' | 'e5' | 'copilot' | 'windows-office';

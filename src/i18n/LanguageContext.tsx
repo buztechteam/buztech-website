@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
-import type { HelpSlug } from '../help/manifest';
 import type { HelpContent } from '../help/types';
-import { htmlLang, pageMeta } from '../routes';
+import type { NewsContent } from '../news/types';
+import { htmlLang, pageMeta, type ArticleSlug } from '../routes';
 import type { Dict, Lang, PageId } from './types';
 
 interface LanguageValue {
@@ -9,8 +9,8 @@ interface LanguageValue {
   t: Dict;
   /** The page being shown: language and page both come from the address (see routes.ts). */
   page: PageId;
-  /** On a Help article page: which one. */
-  article?: HelpSlug;
+  /** On a Help or News article page: which one. */
+  article?: ArticleSlug;
 }
 
 const LanguageContext = createContext<LanguageValue | null>(null);
@@ -25,25 +25,28 @@ export function LanguageProvider({
   t,
   article,
   help,
+  news,
   children,
 }: {
   lang: Lang;
   page: PageId;
   t: Dict;
-  article?: HelpSlug;
+  article?: ArticleSlug;
   /** On Help pages, for their title and description. */
   help?: HelpContent;
+  /** On News pages, the same. */
+  news?: NewsContent;
   children: ReactNode;
 }) {
   const value = useMemo<LanguageValue>(() => ({ lang, t, page, article }), [lang, t, page, article]);
 
   /* Pre-rendered pages already carry these; this keeps the dev server in step. */
   useEffect(() => {
-    const meta = pageMeta(page, t, help && { content: help, article });
+    const meta = pageMeta(page, t, { help, news, article });
     document.documentElement.lang = htmlLang[lang];
     document.title = meta.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description);
-  }, [lang, page, t, help, article]);
+  }, [lang, page, t, help, news, article]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

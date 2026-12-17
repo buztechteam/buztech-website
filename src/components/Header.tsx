@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n/LanguageContext';
 import type { Lang, NavId, PageId } from '../i18n/types';
 import { publishedSlugs } from '../help/manifest';
+import { publishedNews } from '../news/manifest';
 import { htmlLang, isProductPage, pagePath, productPages, samePageIn } from '../routes';
 import BuzLogo from './BuzLogo';
 import { ChevronDown, ClipboardCheck, Close, Menu, pageIcons } from './icons';
@@ -17,9 +18,16 @@ const LANGS: { id: Lang; code: string; name: string }[] = [
 
 /** Pages linked directly from the header (products sit in their own menu). */
 const DIRECT = ['services', 'about', 'contact'] as const satisfies readonly PageId[];
-/** With Help, after Services: only in a language with a published article (src/help/manifest.ts). */
+/**
+ * With Help after Services and News after About, each only in a language with a published article
+ * (src/help/manifest.ts, src/news/manifest.ts).
+ */
 const directFor = (lang: Lang): readonly (PageId & NavId)[] =>
-  publishedSlugs(lang).length > 0 ? ['services', 'help', 'about', 'contact'] : DIRECT;
+  DIRECT.flatMap((id) => {
+    if (id === 'services' && publishedSlugs(lang).length > 0) return [id, 'help' as const];
+    if (id === 'about' && publishedNews(lang).length > 0) return [id, 'news' as const];
+    return [id];
+  });
 
 /* A Brand Teal underline slides in from the left on hover and stays for the current page. */
 const navLink =
@@ -356,14 +364,15 @@ export function Header() {
         <nav aria-label={t.a11y.mainNav} className="hidden items-center gap-1 lg:flex">
           <ProductsMenu />
           {/* Help waits for 1150px: with it, the Georgian bar needs 1129px to keep its side margins, and a Windows
-              scrollbar takes 15px of the window (owner's choice, 25 November 2026: "about 1100"). Below that it is
-              in the footer and the phone menu. */}
+              scrollbar takes 15px of the window (owner's choice, 25 November 2026: "about 1100"). News waits for
+              1270px: with it too, the Georgian bar needs 1250px, plus the scrollbar; a 1280px window still shows it
+              (owner, 17 December 2026). Below that each is in the footer and the phone menu. */}
           {direct.map((id) => (
             <a
               key={id}
               href={pagePath(id, lang)}
               aria-current={page === id ? 'page' : undefined}
-              className={id === 'help' ? `${navLink} max-[1150px]:hidden` : navLink}
+              className={id === 'help' ? `${navLink} max-[1150px]:hidden` : id === 'news' ? `${navLink} max-[1270px]:hidden` : navLink}
             >
               {t.nav[id]}
             </a>

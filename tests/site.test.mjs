@@ -51,10 +51,13 @@ const DRAFTS = process.env.VITE_HELP_DRAFTS === '1'
 const helpManifest = await import('../src/help/manifest.ts')
 /** Help pages built in this build: each language's published articles, plus its index when it has any. */
 const helpPageCount = ['ge', 'en'].map((l) => helpManifest.publishedSlugs(l, DRAFTS).length).reduce((sum, n) => sum + (n ? n + 1 : 0), 0)
+const newsManifest = await import('../src/news/manifest.ts')
+/** News pages: each language's published articles, plus its list when it has any. */
+const newsPageCount = ['ge', 'en'].map((l) => newsManifest.publishedNews(l).length).reduce((sum, n) => sum + (n ? n + 1 : 0), 0)
 
-test('every page is built: 9 pages in four languages, the 404s, and the published Help pages', () => {
+test('every page is built: 9 pages in four languages, the 404s, and the published Help and News pages', () => {
   // 9 pages in each of Georgian, English, Azerbaijani and Russian (the plan quiz is the ninth), plus the four 404 pages
-  assert.equal(pages().length, 40 + helpPageCount)
+  assert.equal(pages().length, 40 + helpPageCount + newsPageCount)
 })
 
 test('every built page has exactly one h1', () => {
@@ -369,11 +372,18 @@ test('retired addresses redirect to built pages', () => {
 })
 
 test('only Microsoft and Huawei are named', () => {
-  // the owner has no approval to name other vendors, distributors or clients; the Microsoft wording is "CSP partner"
+  // the owner has no approval to name other vendors, distributors or clients; the Microsoft wording is "CSP partner".
+  // A News article is someone's own words, quoted as published (owner, 17 December 2026: the Report.az interview names
+  // HPE, Dell, Fortinet and Sophos): its page and its text chunk are skipped, nothing else. The News list is checked.
+  // News text chunks are named news-… (vite.config.ts)
+  const quoted = new Set(walk(join(dist, 'assets')).filter((f) => /^news-/.test(rel(f).replace(/^assets\//, ''))))
+  for (const [lang, dir] of [['ge', ''], ['en', 'en/']]) {
+    for (const slug of newsManifest.publishedNews(lang)) quoted.add(join(dist, `${dir}news/${slug}/index.html`))
+  }
   const unapproved =
     /\b(Dell|HPE|Lenovo|Zyxel|TP-Link|MUK|ERC|PowerEdge|ProLiant|ThinkSystem|ThinkPad|Solution Partner|Telasi|TBC|Evex|Borjomi|Likani|Enterprise Georgia|Financial Monitoring|Azergold|AZAL|Azerbaijan Airlines|AgroDairy|Netwrix|HT Solutions|AWS)\b|თელასი|თიბისი|ევექსი|ბორჯომი|აწარმოე საქართველოში|ფინანსური მონიტორინგის/
   const js = walk(join(dist, 'assets')).filter((f) => f.endsWith('.js'))
-  for (const file of [...pages(), ...js]) {
+  for (const file of [...pages(), ...js].filter((f) => !quoted.has(f))) {
     const found = readFileSync(file, 'utf8').match(unapproved)
     assert.equal(found, null, `${rel(file)} names ${found?.[0]}`)
   }

@@ -24,6 +24,7 @@ export const ge: Dict = {
   },
   nav: {
     help: 'დახმარება',
+    news: 'სიახლეები',
     home: 'მთავარი',
     products: 'პროდუქტები',
     services: 'სერვისები',

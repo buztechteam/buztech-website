@@ -7,25 +7,28 @@ import { loadDictionary } from './i18n/loadDictionary';
 import { HelpProvider } from './help/HelpContext';
 import { loadHelp } from './help/loadHelp';
 import { isHelpLang } from './help/manifest';
+import { NewsProvider } from './news/NewsContext';
+import { loadNews } from './news/loadNews';
+import { isNewsLang } from './news/manifest';
 import { matchPath } from './routes';
 
 const { page, lang, article } = matchPath(window.location.pathname);
 /*
  * Only this language's dictionary is downloaded (preloaded by the page), and before the first render, so it equals
- * the pre-rendered HTML. Help pages also wait for their language's Help text, the only pages that download it.
+ * the pre-rendered HTML. Help and News pages also wait for their language's text, the only pages that download it.
  */
-const [t, help] = await Promise.all([loadDictionary(lang), page === 'help' && isHelpLang(lang) ? loadHelp(lang) : undefined]);
+const [t, help, news] = await Promise.all([
+  loadDictionary(lang),
+  page === 'help' && isHelpLang(lang) ? loadHelp(lang) : undefined,
+  page === 'news' && isNewsLang(lang) ? loadNews(lang) : undefined,
+]);
 const root = document.getElementById('root')!;
-const body: ReactNode = help ? (
-  <HelpProvider help={help}>
-    <App />
-  </HelpProvider>
-) : (
-  <App />
-);
+let body: ReactNode = <App />;
+if (help) body = <HelpProvider help={help}>{body}</HelpProvider>;
+if (news) body = <NewsProvider news={news}>{body}</NewsProvider>;
 const app = (
   <StrictMode>
-    <LanguageProvider lang={lang} page={page} t={t} article={article} help={help}>
+    <LanguageProvider lang={lang} page={page} t={t} article={article} help={help} news={news}>
       {body}
     </LanguageProvider>
   </StrictMode>

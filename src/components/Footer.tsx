@@ -1,6 +1,7 @@
 import { isoStandards, officeFor, showsCompanyDetails, site } from '../config/site';
 import { useLang } from '../i18n/LanguageContext';
 import { publishedSlugs } from '../help/manifest';
+import { publishedNews } from '../news/manifest';
 import type { PageId } from '../i18n/types';
 import { isProductPage, pagePath, pages } from '../routes';
 import BuzLogo from './BuzLogo';
@@ -18,8 +19,12 @@ export function Footer() {
   const office = officeFor(lang);
   const company = showsCompanyDetails(lang);
   const f = t.footer;
-  // Help joins after Services, only in a language with a published article
-  const listed: PageId[] = pages.flatMap((page) => (page === 'services' && publishedSlugs(lang).length > 0 ? [page, 'help' as const] : [page]));
+  // Help joins after Services and News after About, each only in a language with a published article
+  const listed: PageId[] = pages.flatMap((page) => {
+    if (page === 'services' && publishedSlugs(lang).length > 0) return [page, 'help' as const];
+    if (page === 'about' && publishedNews(lang).length > 0) return [page, 'news' as const];
+    return [page];
+  });
   const quickLinks = listed
     .filter((page) => page !== 'privacy' && page !== 'home')
     .map((page) => ({
@@ -28,7 +33,7 @@ export function Footer() {
         ? t.pages[page].label
         : page === 'which-plan'
           ? t.quiz.label
-          : t.nav[page as 'services' | 'help' | 'about' | 'contact'],
+          : t.nav[page as 'services' | 'help' | 'news' | 'about' | 'contact'],
     }));
   const social = [
     { label: 'Facebook', href: office.social.facebook, Icon: Facebook },

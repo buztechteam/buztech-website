@@ -54,14 +54,18 @@ export default defineConfig(({ mode, isSsrBuild }) => {
     plugins: [react(), tailwindcss(), siteMeta(env)],
     // The client build's manifest (dist/.vite/manifest.json) names the hashed files: scripts/prerender.mjs reads it to
     // preload each page's dictionary, the hero's script and the h1's font, then deletes it.
-    // Help's text chunks (src/help/ge.ts, en.ts) are named help-…, so they never pass for a dictionary (src/i18n/ge.ts …).
+    // Help's and News' text chunks (src/help/ge.ts, src/news/en.ts …) are named help-… and news-…, so they never pass for
+    // a dictionary (src/i18n/ge.ts …).
     build: {
       target: 'es2022',
       manifest: !isSsrBuild,
       rolldownOptions: {
         output: {
-          chunkFileNames: (chunk) =>
-            chunk.facadeModuleId?.replace(/\\/g, '/').includes('/src/help/') ? 'assets/help-[name]-[hash].js' : 'assets/[name]-[hash].js',
+          chunkFileNames: (chunk) => {
+            const from = chunk.facadeModuleId?.replace(/\\/g, '/') ?? '';
+            const section = ['help', 'news'].find((dir) => from.includes(`/src/${dir}/`));
+            return section ? `assets/${section}-[name]-[hash].js` : 'assets/[name]-[hash].js';
+          },
         },
       },
     },

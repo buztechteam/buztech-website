@@ -1,0 +1,76 @@
+import type { NewsContent } from './types';
+
+/**
+ * The News text in English. Report.az's interview with Ramil Zeynalov, translated in full from the Russian (17 December
+ * 2026). His words are quoted as published, vendor names included (spec 2026-12-17).
+ */
+export const news: NewsContent = {
+  copy: {
+    title: 'News',
+    lead: 'Interviews, press coverage and news from BUZ Tech.',
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    date: '{day} {month} {year}',
+    back: 'All news',
+    read: 'Read',
+    photo: 'Photo:',
+  },
+  articles: {
+    'report-az-interview': {
+      title: 'From supplying hardware to digital architecture: how BUZ Tech turns corporate IT into a profit driver',
+      summary:
+        'In an interview with Report.az, Ramil Zeynalov, regional director of BUZ Tech, explains how to turn investment in IT into a measurable business result.',
+      label: 'Report.az · Interview',
+      byline: 'Ramil Zeynalov, regional director of BUZ Tech',
+      coverAlt: 'Ramil Zeynalov in his office, with plants behind him',
+      source: {
+        firstPublished: 'First published by Report.az',
+        readOriginal: 'Read the original on Report.az (in Russian)',
+        href: 'https://report.az/ru/ikt/ot-postavki-zheleza-k-cifrovoj-arhitekture-kak-buz-tech-prevrashaet-korporativnyj-it-v-drajver-pribyli-intervyu',
+        photoCredit: 'Report.az',
+      },
+      body: [
+        { lead: 'Corporate IT is going through a major transformation: digital technology is moving beyond everyday technical support and becoming one of the key drivers of a business\'s profitability, resilience and competitiveness. How fast a company grows and where it stands in its market now depend to a large extent on the quality of its IT infrastructure, how well its data is protected and how effectively it uses analytics.' },
+        { lead: 'How can local businesses adapt to new technological challenges, which solutions help optimise costs, and how can investment in IT be turned into a measurable economic result? Ramil Zeynalov, regional director of BUZ Tech, spoke to Report.az about this.' },
+        { lead: 'Here is the interview:' },
+        { q: 'The IT landscape grows more complex every year, and businesses expect more and more from technology. What is BUZ Tech\'s main mission in the market now?' },
+        { p: 'BUZ Tech\'s many years in the IT market let us understand not only what businesses need now, but also where the industry is heading. We can see how companies\' technology priorities, their infrastructure requirements and their approaches to managing IT resources are changing.' },
+        { p: 'In this environment, our main task is to bring together the expertise we have built up, a deep understanding of the market and the possibilities of modern technology to solve specific business problems. We believe the role of a modern IT partner should not be limited to responding to a customer\'s requests. It is far more important to help them make well-considered technology decisions that take into account not only their current needs, but also their long-term goals.' },
+        { p: 'BUZ Tech supports clients at every stage of digital transformation: from designing and supplying corporate IT infrastructure to implementing software, analytics tools and automation systems. For us, it is essential that technology does not exist in isolation, but is built into business processes and helps the company become more efficient, resilient and competitive.' },
+        { q: 'Which of BUZ Tech\'s areas of work are most in demand among corporate clients now?' },
+        { p: 'Our core competencies have developed alongside the corporate IT market and our customers\' constantly changing needs. It is no longer enough to have expertise in individual areas of technology. You need to understand how to combine different solutions into a single, connected and effective IT ecosystem that serves the business\'s strategic goals.' },
+        { p: 'Our work falls into four key areas.' },
+        { p: 'The first is Enterprise Infrastructure & Hardware. It covers designing, building and developing corporate IT infrastructure, including computing power, data storage and networking solutions from leading global manufacturers such as HPE, Dell, Fortinet, Sophos and others. When choosing technology, we consider not only the customer\'s current needs, but also how it will scale, how reliable it is and the total cost of owning the infrastructure.' },
+        { p: 'The second is licensing and cloud services. Here the focus is on optimising software licensing models, developing cloud solutions and choosing the most efficient ways to use IT resources. As the largest Microsoft partner in the region, BUZ Tech gives corporate customers access to professional expertise, transparent supply terms and ways to optimise their licensing models. We help companies build their cloud infrastructure, meet vendors\' legal and technical requirements, and manage their IT budgets sensibly, without overspending on resources they don\'t use.' },
+        { p: 'The third is cybersecurity. We see information security as a comprehensive task that covers protecting corporate infrastructure, data and digital services. Because cyber threats keep changing, security cannot remain a separate technical project. It has to be an integral part of the company\'s overall technology strategy.' },
+        { p: 'The fourth is data analytics and Process Mining. This means implementing business intelligence and process analysis tools that reveal hidden efficiency gains, make operations more transparent and find ways to optimise costs. We see analytics as one of the most important tools for moving from management based mainly on experience and intuition to decisions based on objective data.' },
+        { p: 'All these areas are closely connected. That is why we apply our expertise as a whole, building solutions that help customers not only meet the challenges they face now, but also lay the technological foundation for further growth.' },
+        { photo: { name: 'desk', alt: 'Ramil Zeynalov at his desk' } },
+        { q: 'Many executives still see IT as a cost. How do you convince a business that investing in technology really pays off?' },
+        { p: 'First of all, it is a question of how mature the business is and how it approaches managing technology. Our years of experience show that IT investments deliver the greatest return when they are tied to specific business goals from the very start.' },
+        { p: 'We don\'t treat implementing technology as an end in itself. Before starting a project, you need to be clear about exactly what problem it should solve, which metrics it is expected to improve, and how the result will affect the company\'s efficiency in the short and the long term.' },
+        { quote: 'We don\'t treat implementing technology as an end in itself.' },
+        { p: 'Process Mining is a good example. These tools let you analyse business processes in detail, find bottlenecks and identify the causes of delays and inefficient use of resources. Automating operations, in turn, reduces manual work and the likelihood of errors, while well-designed IT infrastructure keeps the business running without interruption and creates the conditions for it to scale.' },
+        { p: 'However, assessing the effectiveness of such projects should not be limited to comparing the initial cost with the savings achieved. You have to take into account the total cost of ownership, lower operational risk, higher productivity, the reliability of the infrastructure and the room it leaves for further development.' },
+        { p: 'Our experience of projects in Azerbaijan, Georgia and Kazakhstan confirms that IT investments deliver the greatest return when they are linked to specific business KPIs from the outset, rather than introduced for the sake of digitalisation itself. This approach makes it possible to define the expected effect at the planning stage and then measure it in concrete figures.' },
+        { p: 'As an IT integrator, it is especially important for us to speak to customers not only in the language of technical specifications, but also in the language of economics. Ultimately, a business owner needs to understand how much time and money a project will save and how soon it will deliver the expected result.' },
+        { q: 'Complex technology projects require a high level of trust and professional coordination. How does BUZ Tech build its relationships with manufacturers and customers?' },
+        { p: 'In the corporate IT market, trust is built above all through professionalism, transparency and consistency. For us, it is the result of many years of developing our expertise and systematically building partnerships with both customers and technology manufacturers.' },
+        { p: 'BUZ Tech works with leading global vendors. Direct dialogue with manufacturers and constantly studying new technology let us keep up with the latest developments, keep project work transparent and choose the technologies that best fit our clients\' needs. It also lets us prepare well-founded commercial proposals that take into account manufacturers\' requirements, the technical specifications of the solutions and each customer\'s specific needs.' },
+        { p: 'At the same time, we know that access to advanced technology alone does not guarantee a project\'s success. Just as important are choosing the right architecture, the compatibility of components, compliance with licensing requirements and an assessment of how the IT infrastructure can develop. Mistakes at the design stage can lead to extra costs and limit future scaling, so we pay particular attention to a thorough assessment of the solutions we propose.' },
+        { p: 'With customers, too, we aim for long-term cooperation. It is important for us to understand the specifics of their business, their current tasks and their technology priorities in depth. This approach lets us support clients not just within individual deliveries or projects, but throughout the development of their IT environment.' },
+        { p: 'We believe the real value of a technology partner is defined not only by the quality of the solutions it offers now, but also by its ability to anticipate a customer\'s future needs and help them adapt to change in time.' },
+        { photo: { name: 'mic', alt: 'Ramil Zeynalov during the interview, with a Report microphone on the desk' } },
+        { q: 'Is BUZ Tech\'s business limited to the Azerbaijani market, or has the company already gone international?' },
+        { p: 'BUZ Tech moved beyond its home market long ago and is actively expanding its geography. The company now develops its business and carries out corporate projects in Georgia, Turkey, Uzbekistan and Kazakhstan.' },
+        { p: 'Entering new markets means not only expanding our presence, but also adapting to each country\'s particularities, its business environment and the needs of its corporate customers. At the same time, we aim to keep the same high standards of engineering expertise and service quality, whichever country a project is in.' },
+        { p: 'We are also proud of our roots and believe that international partnerships are built not only on technological capability, but also on human values. Openness, hospitality, respect for partners and responsibility for the promises we make are an important part of our corporate culture. We try to introduce our foreign partners to the culture and traditions of Azerbaijan, while adopting the best international practice.' },
+        { p: 'It is this combination of an international technology level, professional expertise and personal reliability that lets us build strong partnerships and lay the foundation for long-term cooperation in different countries.' },
+        { q: 'Which areas will be BUZ Tech\'s priorities in the coming years, and what are the company\'s plans for further growth?' },
+        { p: 'We follow global IT market trends closely, but we judge them above all by how practical they are and by the real needs of the corporate sector. Artificial intelligence, intelligent analytics, business process automation, cloud technology and the further development of cybersecurity solutions are becoming particularly important now.' },
+        { p: 'For BUZ Tech, one of the main priorities will be to deepen our expertise in these areas and to broaden the ways innovative technology can be used in the corporate environment. Our starting point is that implementing any new solution must be not just technologically up to date, but also economically justified, secure and aligned with the business\'s strategic goals.' },
+        { p: 'We see an important competitive advantage of the company in the combination of many years of experience, a deep understanding of the market and a readiness to embrace new technological opportunities. Practical experience lets us assess proposed solutions professionally and take into account how they will be applied; strategic vision helps us identify promising directions for development; and an innovative approach helps us find new ways to make businesses more efficient.' },
+        { p: 'Ultimately, our goal remains the same: to be a reliable technology partner for companies, helping them integrate the world\'s most advanced developments, strengthen their IT infrastructure and build a solid foundation for sustainable growth in a fast-changing digital economy.' },
+      ],
+    },
+  },
+};

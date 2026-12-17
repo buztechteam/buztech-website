@@ -1,5 +1,5 @@
 import { useHelp } from '../help/HelpContext';
-import { helpArticles, publishedSlugs, type HelpGroup, type HelpSlug } from '../help/manifest';
+import { helpArticles, isHelpSlug, publishedSlugs, type HelpGroup, type HelpSlug } from '../help/manifest';
 import type { Block } from '../help/types';
 import { useLang } from '../i18n/LanguageContext';
 import { revealProps } from '../motion/reveal';
@@ -15,7 +15,7 @@ const groups: HelpGroup[] = ['m365', 'equipment'];
 /** Help: the index (/help/) or one article (/help/<slug>/). Only published articles are built or linked. */
 export function HelpPage() {
   const { article } = useLang();
-  return article ? <HelpArticlePage slug={article} /> : <HelpIndex />;
+  return isHelpSlug(article) ? <HelpArticlePage slug={article} /> : <HelpIndex />;
 }
 
 /** A link card for one article: the question, its one-line answer, an arrow; the whole card is the link. */

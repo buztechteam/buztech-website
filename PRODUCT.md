@@ -47,6 +47,7 @@ The website for LLC BUZ Tech Georgia ("BUZ Tech"). Its job is to turn visits int
 - **CTA wording:** "შეთავაზების მიღება" / "Get a quote"; the form button says "შეთავაზების მოთხოვნა" / "Request a quote" (owner, 19 November 2026; it replaced "მიიღეთ ფასი" / "Get a price"; AZ and RU follow in their own natural words). "Today" was dropped, and the site never promises same-day or any timed reply. The form promises a reply, not a price ("we'll get back to you").
 - **Punctuation:** a plain hyphen ( - ), never an em dash, in any text a visitor reads.
 - **Third-party names:** only Microsoft and Huawei may appear. There is no approval to name any other vendor or distributor (no Dell, HPE, Lenovo, Zyxel, TP-Link, MUK or ERC), so there is no "partners" section.
+  - One exception: a News article that quotes someone's own words as they were published (owner, 17 December 2026). The Report.az interview keeps Ramil Zeynalov's vendor names (HPE, Dell, Fortinet, Sophos) and "the largest Microsoft partner in the region", as he said them. The site's own copy, the News list and card summaries still follow this rule; `npm test` skips only the article pages and the News text.
 - **Planned page set (agreed direction):**
   - Home, Microsoft-led
   - Microsoft 365: plans, with Azure, Entra ID and Dynamics 365 inside

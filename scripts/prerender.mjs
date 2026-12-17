@@ -19,7 +19,7 @@ const root = process.cwd();
 const dist = path.join(root, 'dist');
 const ssrDir = path.join(root, 'dist-ssr');
 
-const { render, routesFor, langs, pagePath, helpPath, helpPageLangs, htmlLang, offices, dictionaries } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
+const { render, routesFor, langs, pagePath, helpPath, helpPageLangs, newsPath, newsPageLangs, htmlLang, offices, dictionaries } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
 const env = loadEnv('production', root, 'VITE_');
 const siteUrl = (env.VITE_SITE_URL ?? '').replace(/\/+$/, '');
 
@@ -183,8 +183,9 @@ function preloads(html, page, lang) {
   const chunks = new Set([
     ...chunkFiles(`src/i18n/${lang}.ts`),
     ...(html.includes('data-hero-art') ? chunkFiles(HERO_SRC) : []),
-    // Help pages wait for their language's Help text before hydrating (src/help/loadHelp.ts)
+    // Help and News pages wait for their language's text before hydrating (src/help/loadHelp.ts, src/news/loadNews.ts)
     ...(page === 'help' ? chunkFiles(`src/help/${lang}.ts`) : []),
+    ...(page === 'news' ? chunkFiles(`src/news/${lang}.ts`) : []),
   ]);
   return {
     before: font ? [`<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}" />`] : [],
@@ -194,7 +195,7 @@ function preloads(html, page, lang) {
 
 /** Fills the template for one page; `extraHead` lines go into the page-head block. */
 function pageHtml(page, lang, extraHead, article) {
-  const { html, meta } = render(page, lang, article);
+  const { html, meta, share } = render(page, lang, article);
   const { before, after } = preloads(html, page, lang);
   const head = [
     `<title>${esc(meta.title)}</title>`,
@@ -202,10 +203,23 @@ function pageHtml(page, lang, extraHead, article) {
     `<meta property="og:locale" content="${OG_LOCALE[lang]}" />`,
     `<meta property="og:title" content="${esc(meta.title)}" />`,
     `<meta property="og:description" content="${esc(meta.description)}" />`,
+    // a News article: its own picture when the link is shared (needs the site's address, like og:url)
+    ...(share && siteUrl
+      ? [
+          `<meta property="og:image" content="${siteUrl}${share.image}" />`,
+          '<meta property="og:image:width" content="1200" />',
+          '<meta property="og:image:height" content="630" />',
+          `<meta property="og:image:alt" content="${esc(share.alt)}" />`,
+          `<meta property="article:published_time" content="${share.published}" />`,
+        ]
+      : []),
     ...extraHead,
   ];
-  const base = template.replace(LD_BLOCK, () => (lang === 'az' || lang === 'ru' ? bakuLd(lang) : georgiaLd()));
+  let base = template.replace(LD_BLOCK, () => (lang === 'az' || lang === 'ru' ? bakuLd(lang) : georgiaLd()));
+  // the site's default picture (vite.config.ts) gives way to the article's own, added above
+  if (share && siteUrl) base = base.replace(/\s*<meta property="og:image(?::width|:height)?" content="[^"]*"\s*\/?>/g, '');
   return base
+    .replace('<meta property="og:type" content="website" />', () => `<meta property="og:type" content="${share ? 'article' : 'website'}" />`)
     .replace(/<html lang="[^"]*">/, `<html lang="${htmlLang[lang]}">`)
     .replace(HEAD_BLOCK, head.join('\n    '))
     .replace(ENTRY_SCRIPT, (script) => [...before, script, ...after].join('\n    '))
@@ -222,12 +236,17 @@ async function write(relPath, content) {
 const urls = [];
 for (const lang of langs) {
   const indexed = INDEXED.includes(lang);
-  // the pages, then Help's index and articles where published (src/routes.ts, src/help/manifest.ts)
+  // the pages, then the Help and News lists and articles where published (src/routes.ts, src/help/ and src/news/manifest.ts)
   for (const { page, article } of routesFor(lang)) {
-    const at = (l) => (page === 'help' ? helpPath(article ?? null, l) : pagePath(page, l));
+    const at = (l) => (page === 'help' ? helpPath(article ?? null, l) : page === 'news' ? newsPath(article ?? null, l) : pagePath(page, l));
     const route = at(lang);
-    // a Help page points only to the languages it exists in
-    const alternates = page === 'help' ? INDEXED.filter((l) => helpPageLangs(article).includes(l)) : INDEXED;
+    // a Help or News page points only to the languages it exists in
+    const alternates =
+      page === 'help'
+        ? INDEXED.filter((l) => helpPageLangs(article).includes(l))
+        : page === 'news'
+          ? INDEXED.filter((l) => newsPageLangs(article).includes(l))
+          : INDEXED;
     const head = indexed ? [] : ['<meta name="robots" content="noindex, follow" />'];
     if (siteUrl) {
       head.push(`<link rel="canonical" href="${siteUrl}${route}" />`, `<meta property="og:url" content="${siteUrl}${route}" />`);

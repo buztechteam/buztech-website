@@ -11,6 +11,7 @@ import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { AfterSale, M365Teaser, OnRequest } from './components/Home';
 import { Microsoft365, PriceActions, QuizLink } from './components/Microsoft365';
+import { NewsPage } from './components/News';
 import { PageIntro } from './components/PageIntro';
 import { PlanQuiz } from './components/PlanQuiz';
 import { Privacy } from './components/Privacy';
@@ -139,6 +140,8 @@ function pageBody(page: PageId, t: Dict, lang: Lang): ReactNode {
       );
     case 'help':
       return <HelpPage />;
+    case 'news':
+      return <NewsPage />;
     case 'notFound':
       return (
         <>

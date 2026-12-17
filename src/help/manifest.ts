@@ -45,6 +45,7 @@ export const helpArticles: { slug: HelpSlug; group: HelpGroup; published: Record
 const DRAFTS = typeof import.meta.env === 'undefined' ? false : import.meta.env.VITE_HELP_DRAFTS === '1';
 
 export const isHelpLang = (lang: string): lang is HelpLang => (helpLangList as string[]).includes(lang);
+export const isHelpSlug = (slug: string | undefined): slug is HelpSlug => helpArticles.some((a) => a.slug === slug);
 
 /** The languages an article is built in. */
 export function helpLangs(slug: HelpSlug, drafts: boolean = DRAFTS): HelpLang[] {

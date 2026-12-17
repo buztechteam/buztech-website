@@ -27,6 +27,7 @@ export const ru: Dict = {
   },
   nav: {
     help: 'Помощь',
+    news: 'Новости',
     home: 'Главная',
     products: 'Продукты',
     services: 'Услуги',

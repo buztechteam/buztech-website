@@ -28,6 +28,7 @@ export const az: Dict = {
   },
   nav: {
     help: 'Kömək',
+    news: 'Xəbərlər',
     home: 'Ana səhifə',
     products: 'Məhsullar',
     services: 'Xidmətlər',
